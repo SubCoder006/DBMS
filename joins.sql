@@ -59,7 +59,7 @@ INSERT INTO Project VALUES
 (3,3,'C','2021-01-16',5),
 (4,3,'D','2021-04-27',2),
 (5,5,'E','2021-05-01',4),
-(6,6,'F','2021-06-01',NULL);
+(6,5,'F','2021-06-01',NULL);
 
 -- INNER JOIN
 -- enlist all the empoyee ID's, aes along with the project allocated to them
@@ -96,3 +96,84 @@ Project as p WHERE e.id = p.empID;
 select * from Employee as e,
 Project as p WHERE e.id = p.empID;
 
+
+
+-- Subqueries
+-- find employees who have a project
+SELECT * FROM Employee 
+WHERE id IN(
+    SELECT empID
+    FROM Project
+);
+
+-- find employees who have a project
+SELECT * FROM Employee
+WHERE id NOT IN(
+    SELECT empID
+    FROM Project
+);
+
+-- find client who have project
+SELECT * FROM Client
+WHERE id IN(
+    SELECT clientID   
+    FROM Project
+);
+
+-- find employees working on project A
+SELECT * FROM Employee
+WHERE id IN (
+    SELECT empID
+    FROM Project
+    WHERE name ='A'
+);
+
+-- find employee having more than 1 project
+SELECT * FROM Employee
+WHERE id IN(
+    SELECT empID
+    FROM Project
+    GROUP BY empID
+    HAVING COUNT(*) > 1
+);
+
+-- find projects handled  by employees from delhi
+SELECT * FROM Project
+WHERE empID IN(
+    SELECT id
+    FROM Employee
+    WHERE city = 'Delhi'
+);
+
+-- find clients whose employee is from Kolkata
+SELECT * FROM Client
+WHERE empID IN(
+    SELECT id
+    FROM Employee
+    WHERE city = 'Kolkata'
+);
+
+-- subquery in SELECT (Scalar subquery)
+SELECT fname,lname,(
+    SELECT COUNT(*)
+    FROM Project
+    WHERE Project.empId = Employee.id
+) AS total_projects
+FROM Employee;
+
+-- subquery in FROM (derived table)
+SELECT * FROM(
+    SELECT empID, COUNT(*) AS total
+    FROM Project 
+    GROUP BY empID
+) AS TEMP
+WHERE total > 1;
+
+
+--         Requirement	               Subquery Type
+-- Find matching records	               IN
+-- Find missing records                  NOT IN
+-- Compare with one value                   =
+-- Count/aggregate filtering	      GROUP BY + HAVING
+-- Create temporary result	          FROM (subquery)
+-- Calculate per row	             SELECT (subquery) 
